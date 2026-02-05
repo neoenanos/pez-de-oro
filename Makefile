@@ -27,29 +27,6 @@ BOOK_PDF := build/pdf/book.pdf
 EMPTY_PDF := build/empty.pdf
 MODIFIED_PDF := build/pdf/bookww.pdf
 
-# List of page numbers to replace with blank pages
-REPLACE_PAGES := 
-
-# === Internal Variables ===
-define GEN_PAGE_ARGS
-$(shell \
-  total_pages=$$(qpdf --show-npages $(BOOK_PDF)); \
-  pages=""; \
-  last=0; \
-  for p in $(REPLACE_PAGES); do \
-    before=$$((p - 1)); \
-    if [ $$before -gt $$last ]; then \
-      pages="$$pages . $$((last+1))-$$before"; \
-    fi; \
-    pages="$$pages $(EMPTY_PDF) 1"; \
-    last=$$p; \
-  done; \
-  if [ $$last -lt $$total_pages ]; then \
-    pages="$$pages . $$((last+1))-z"; \
-  fi; \
-  echo $$pages \
-)
-endef
 
 # Debugging
 
@@ -106,43 +83,14 @@ GET_EP = latexmk -pdf -outdir=$(BUILD) -quiet templates/empty.tex && latexmk -c 
 # Basic actions
 ####################################################################################################
 
-.PHONY: all book clean replace emptypage epub html pdf docx
+.PHONY: all book clean epub html pdf docx
 
 all:	book
 
-book:	epub html pdf docx replace
+book:	epub html pdf docx 
 
 clean:
 	$(RMDIR_CMD) $(BUILD)
-
-emptypage:
-	$(GET_EP)
-
-replace: emptypage $(BOOK_PDF)
-	@echo "🔍 Reading total page count from $(BOOK_PDF)..."
-	@total_pages=$$(qpdf --show-npages $(BOOK_PDF)); \
-	echo "📘 Total pages: $$total_pages"; \
-	echo "🧩 Replacing pages: $(REPLACE_PAGES)"; \
-	\
-	pages=""; \
-	last=0; \
-	for p in $(REPLACE_PAGES); do \
-	  before=$$((p - 1)); \
-	  if [ $$before -gt $$last ]; then \
-	    pages="$$pages . $$((last+1))-$$before"; \
-	  fi; \
-	  pages="$$pages $(EMPTY_PDF) 1"; \
-	  last=$$p; \
-	done; \
-	if [ $$last -lt $$total_pages ]; then \
-	  pages="$$pages . $$((last+1))-z"; \
-	fi; \
-	\
-	echo "⚙️  Running qpdf with assembled page arguments:"; \
-	echo "   $$pages"; \
-	qpdf $(BOOK_PDF) --pages $$pages -- $(MODIFIED_PDF); \
-	echo "✅ Created $(MODIFIED_PDF) (replaced pages: $(REPLACE_PAGES))"
-	rm build/empty.pdf
 
 ####################################################################################################
 # File builders
@@ -152,7 +100,7 @@ epub:	$(BUILD)/epub/$(OUTPUT_FILENAME).epub
 
 html:	$(BUILD)/html/$(OUTPUT_FILENAME).html
 
-pdf:	$(BUILD)/pdf/$(OUTPUT_FILENAME).pdf replace
+pdf:	$(BUILD)/pdf/$(OUTPUT_FILENAME).pdf
 
 docx:	$(BUILD)/docx/$(OUTPUT_FILENAME).docx
 

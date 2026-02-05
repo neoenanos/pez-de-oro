@@ -13,6 +13,7 @@ fontsize: 14pt
 top-level-division: chapter
 header-includes:
 - \input{templates/geometry.tex}
+- \usepackage{emptypage}
 - \usepackage{fancyhdr}
 - \pagestyle{fancy}
 - \fancyhead[RO,LE]{\thepage}
