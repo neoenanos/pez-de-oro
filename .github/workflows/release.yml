@@ -69,7 +69,7 @@ jobs:
         if: steps.tag.outputs.created == 'true'
         run: | 
           sudo apt-get update
-          sudo apt install -y --fix-missing --fix-broken -f make pandoc qpdf latexmk texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-luatex texlive-extra-utils poppler-utils rename
+          sudo apt install -y --fix-missing --fix-broken -f make pandoc qpdf latexmk texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-luatex texlive-lang-spanish texlive-extra-utils poppler-utils rename
         
       - name: Compile all
         if: steps.tag.outputs.created == 'true'
