@@ -2,8 +2,8 @@ name: Release and Deploy
 
 on:
   push:
-    tags:
-      - "**"
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -16,32 +16,81 @@ jobs:
         with:
           fetch-depth: 0
       
+      - name: Detect version change and create tag
+        id: tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          old_version=$(
+            git show HEAD~1:metadata.yml 2>/dev/null \
+            | sed -n 's/^version:[[:space:]]*//p' \
+            | head -n1 || true
+          )
+
+          new_version=$(
+            sed -n 's/^version:[[:space:]]*//p' metadata.yml \
+            | head -n1
+          )
+
+          if [ -z "$new_version" ]; then
+            echo "No version found."
+            exit 1
+          fi
+
+          if [ "$old_version" = "$new_version" ]; then
+            echo "Version unchanged."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          tag="v${new_version}"
+
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "Tag already exists."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git tag "$tag"
+          git push origin "$tag"
+
+          echo "created=true" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Download and Install Custom Font
+        if: steps.tag.outputs.created == 'true'
         run: |
           wget -O libertine.zip https://dl.dafont.com/dl/?f=linux_libertine
           unzip libertine.zip -d /usr/share/fonts/truetype/
           sudo fc-cache -f
         
       - name: Install dependencies
+        if: steps.tag.outputs.created == 'true'
         run: | 
           sudo apt-get update
-          sudo apt install -y --fix-missing --fix-broken -f make pandoc qpdf latexmk texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended rename
+          sudo apt install -y --fix-missing --fix-broken -f make pandoc qpdf latexmk texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-luatex texlive-extra-utils poppler-utils rename
         
       - name: Compile all
+        if: steps.tag.outputs.created == 'true'
         run: make
 
       - name: Create Release
+        if: steps.tag.outputs.created == 'true'
         uses: softprops/action-gh-release@v1
         with:
           files: |
             build/epub/book.epub
-            build/pdf/book.pdf
+            build/pdf/*.pdf
+          tag_name: ${{ steps.tag.outputs.tag }}
           generate_release_notes: true
 
       - name: Rename html
+        if: steps.tag.outputs.created == 'true'
         run: mv build/html/book.html build/html/index.html
 
       - name: Netlify Actions
+        if: steps.tag.outputs.created == 'true'
         uses: nwtgck/actions-netlify@v3.0.0
         with:
           publish-dir: './build/html'

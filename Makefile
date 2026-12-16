@@ -41,7 +41,7 @@ MODIFIED_PDF := build/pdf/bookww.pdf
 
 ARGS = $(TOC) $(MATH_FORMULAS) $(METADATA_ARGS) $(FILTER_ARGS) $(DEBUG_ARGS)
 	
-PANDOC_COMMAND = pandoc
+PANDOC_COMMAND = pandoc --lua-filter=filters/indents.lua
 
 # Per-format options
 
@@ -87,7 +87,7 @@ GET_EP = latexmk -pdf -outdir=$(BUILD) -quiet templates/empty.tex && latexmk -c 
 
 all:	book
 
-book:	epub html pdf docx 
+book:	epub html pdf docx booklet-crops cover
 
 clean:
 	$(RMDIR_CMD) $(BUILD)
@@ -128,3 +128,8 @@ $(BUILD)/docx/$(OUTPUT_FILENAME).docx:	$(DOCX_DEPENDENCIES)
 	$(MKDIR_CMD) $(BUILD)/docx
 	$(CONTENT) | $(CONTENT_FILTERS) | $(PANDOC_COMMAND) $(ARGS) $(DOCX_ARGS) -o $@
 	$(ECHO_BUILT)
+
+COVER_PICTURE = images/image.png
+COVER_BACKGROUND = 1F4A5C
+COVER_TEXT = FFFFFF
+include extras.mk

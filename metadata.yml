@@ -5,6 +5,7 @@ subtitle: Retablos del Laykhakuy
 epub: https://github.com/neoenanos/pez-de-oro
 language: Spanish
 lang: es-CL
+version: 0.2.0
 mainlang: spanish
 otherlang: spanish
 tags: [pandoc, book, memoirs, etc]
