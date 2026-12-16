@@ -25,8 +25,6 @@ CONTENT_FILTERS = tee # Use this to add sed filters or other piped commands
 # === Configuration ===
 BOOK_PDF := build/pdf/book.pdf
 EMPTY_PDF := build/empty.pdf
-MODIFIED_PDF := build/pdf/bookww.pdf
-
 
 # Debugging
 
