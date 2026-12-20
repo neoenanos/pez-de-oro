@@ -80,14 +80,14 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            build/epub/book.epub
+            build/epub/pez.epub
             build/pdf/*.pdf
           tag_name: ${{ steps.tag.outputs.tag }}
           generate_release_notes: true
 
       - name: Rename html
         if: steps.tag.outputs.created == 'true'
-        run: mv build/html/book.html build/html/index.html
+        run: mv build/html/pez.html build/html/index.html
 
       - name: Netlify Actions
         if: steps.tag.outputs.created == 'true'

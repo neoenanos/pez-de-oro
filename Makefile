@@ -6,7 +6,7 @@
 
 BUILD = build
 MAKEFILE = Makefile
-OUTPUT_FILENAME = book
+OUTPUT_FILENAME = pez
 METADATA = metadata.yml
 CHAPTERS = md/*.md
 TOC = --toc --toc-depth 2
@@ -23,7 +23,7 @@ CONTENT_FILTERS = tee # Use this to add sed filters or other piped commands
 # Pages to blank
 
 # === Configuration ===
-BOOK_PDF := build/pdf/book.pdf
+BOOK_PDF := build/pdf/$(OUTPUT_FILENAME).pdf
 EMPTY_PDF := build/empty.pdf
 
 # Debugging
